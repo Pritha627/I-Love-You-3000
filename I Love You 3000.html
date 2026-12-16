@@ -1,0 +1,464 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>I Love You 3000</title>
+<meta name="claude:search" content="A full-screen animated love letter. A glowing pink globe made of dots fills up while counters run to 23,733 sentences in 189 languages, the camera dives into a wall of 'I love you' in many scripts, then pulls back to a closing message: I Love You 3000 my sweetheart, with a neon script 3000. Inspired by a kinetic typography globe reel. Tap Replay to watch again.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@1,400;1,500&family=Inter:wght@500;600&family=Pacifico&display=swap">
+<style>
+/* Layout: one full-height stage. WebGL globe at the back, a tilted text wall that fades in during the dive, captions and the finale layered on top. Single dark neon look by design. */
+:root{
+  --ink:#07040b;          /* night plum */
+  --rose:#ff5fb0;         /* dot pink */
+  --hot:#ff2d95;          /* neon tube */
+  --blush:#ffd9ee;        /* tube core / text */
+  --mist:#9d86b3;         /* quiet labels */
+  --font-display:'Pacifico','Brush Script MT',cursive;
+  --font-serif:'Crimson Pro',Georgia,serif;
+  --font-ui:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+#musicStart {
+    position: fixed;
+    z-index: 9999;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 14px 26px;
+    border: 1px solid pink;
+    border-radius: 30px;
+    background: #100916;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--blush);overflow:hidden}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box;font-family:var(--font-ui)}
+.stage{position:relative;height:100%;width:100%;max-width:560px;margin:0 auto;overflow:visible}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:none}
+.hud{position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:3;transition:opacity 1.2s;font-variant-numeric:tabular-nums}
+.hud small{display:block;font-size:11px;letter-spacing:.04em;color:var(--mist);margin-bottom:2px}
+.hud .n{font-size:30px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.hud .n i{font-style:normal;font-size:13px;font-weight:500;color:var(--mist);margin-left:4px}
+.hud .row+.row{margin-top:10px}
+.wall{position:fixed;inset:0;z-index:2;opacity:0;pointer-events:none;overflow:hidden;perspective:520px;perspective-origin:50% 50%}
+.plane{position:absolute;left:-30%;width:160%;top:-100%;height:300%;transform-origin:50% 50%;will-change:transform}
+.line{white-space:nowrap;display:flex;width:max-content;font-family:var(--font-serif);font-style:italic;line-height:1;height:62px;align-items:center;animation:drift 26s linear infinite}
+.line.rev{animation-direction:reverse}
+.line span{padding-right:.9em;text-shadow:0 0 14px rgba(255,45,149,.55)}
+@keyframes drift{to{transform:translateX(-50%)}}
+.wall.glitch{filter:hue-rotate(35deg) contrast(1.4) blur(.6px);transform:translateX(5px) skewX(-2deg)}
+.scan{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(7,4,11,.85) 100%)}
+.tag{position:fixed;z-index:3;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 16px);font:500 12px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);opacity:0;transition:opacity .6s}
+.veil{position:fixed;inset:0;z-index:1;background:var(--ink);pointer-events:none}
+.finale{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.8s;padding:0 16px;box-sizing:border-box}
+.finale::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 48%,rgba(255,45,149,.2),transparent 70%);z-index:-1}
+.finale.on{opacity:1}
+.finale .pre{font-family:var(--font-display);font-size:clamp(30px,9vw,46px);color:var(--blush);text-shadow:0 0 3px #fff,0 0 10px var(--hot),0 0 24px var(--hot),0 0 48px var(--hot);transform:rotate(-4deg);margin-bottom:-.4rem}
+.finale .big{font-family:var(--font-display);font-size:clamp(96px,34vw,190px);line-height:1.05;color:#fff6fb;letter-spacing:.01em;transform:rotate(-4deg);
+  text-shadow:0 0 2px #fff,0 0 6px #fff,0 0 14px var(--hot),0 0 30px var(--hot),0 0 62px var(--hot),0 0 120px #d4106f,0 0 200px #d4106f;
+  animation:flick 5.5s infinite}
+.finale .post{font-family:var(--font-serif);font-style:italic;font-size:clamp(22px,6.4vw,32px);color:var(--blush);text-shadow:0 0 18px rgba(255,45,149,.7);margin-top:.6rem}
+@keyframes flick{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.78}21%{opacity:1}63%{opacity:.6}}
+.replay{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font:600 13px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--blush);background:rgba(255,45,149,.14);border:1px solid rgba(255,95,176,.6);border-radius:999px;padding:11px 22px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.2s,background .2s}
+.replay.on{opacity:1;pointer-events:auto}
+.replay:hover{background:rgba(255,45,149,.28)}
+.replay:focus-visible{outline:2px solid var(--blush);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.finale .big{animation:none}.line{animation-duration:90s}}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="gl" aria-label="The Milky Way, the solar system and Earth, all drawn from the words I love you"></canvas>
+  <div class="veil" id="veil"></div>
+  <div class="wall" id="wall"><div class="plane" id="plane"></div></div>
+  <div class="scan" id="scan"></div>
+  <div class="vig"></div>
+  <div class="hud" id="hud">
+    <div class="row"><small>sentences</small><div class="n"><span id="cs">0</span><i>/ 23,733</i></div></div>
+    <div class="row"><small>languages</small><div class="n"><span id="cl">0</span><i>/ 189</i></div></div>
+  </div>
+  <div class="tag" id="tag"></div>
+</div>
+<div class="finale" id="fin">
+  <div class="pre">I Love You</div>
+  <div class="big">3000</div>
+  <div class="post">my sweetheart 🫶💕</div>
+</div>
+<button class="replay" id="rep" type="button">Replay</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var MASK_B64="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAh6kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///5+//99gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPGv+f/////1AAAAAAAA2MwAAAPAAAAAAAAAAAAAAAAAAAAAAH/+AP/////wAAAHZwAAAAAAAADwAAAAAAAAAAAAAAAAAAAAWwP+P//////gAAAA5gAAAAAAAAAIQAAAAAAAAAAAAAAAAA4AAY/8H//////oAAAAwAAAAABgAAAHwAAAAAAAAAAAAAAAAArnLjjwAAf////QAAAAAAAAAD4AAAf//gAAPwAAAAAAAAAAAOAAAAAAAAH////4AAAAAAAAAOAAAH//8gAAAAAAAAAAAAAAAP2HC+b+AAD///zAAAAAAAAAAYAID///v+HgAAAAAAAAAAAAAPf7Dg7+gAH////AAAAAAAAABwAdW//////gD+AAAAAAD8AAAAN/kcf/+ADf//tgAAAAATAAAIA9///////////wAAAAP//4/nH/x2Dj/ABf//8AAAAAf/4AEA89////////////5+wB//////8BBvvDvwBf/9AAAAAA///hj//8//////////////9gH//////////AP+B//4AAAAAB///4v//5///////////////z//////////cAfIB/+gBvgAAH/P8P//////////////////BAH/////////3ifwAv8AA/AAAP+f8//////////////////8AAv////////+AAHQAf4AAAAAAf5/////////////////////AB/////////8ADwAAPwAAAAgD/x//////////////////t/wAA/9n//////wAD8AABwAAAAAD/x/////////////////8D+AAAP5AP/////wAD8IAAAAAAAAB34f///////////////0cOAAAAA8AB/////8AD/8AAAAAAAIAngP//////////////+AAcAAAABAAAf/////gB/+AAAAAAAcATh///////////////4AB8AAAAMAAAX/////4D/+AAAAAAAeA2B///////////////gAD4AAAAAAAAD//////P//wAAAAAB3AQb///////////////gABwAAAAAAAAJ//////n//4AAAAABnD//////////////////ABgAAQAAAAAB//////n//4AAAAADPn//////////////////gBgAAAAAAAAB/////////oAAAAAAIf/////////////////8gAAAAAAAAAAAX///////EeAAAAAAA//////////////////8gAAAAAAAAAAAP//////9weAAAAAAH//////////////////8AAAAAAAAAAAAH///////xBAAAAAAD/////f////////////4gAAAAAAAAAAAH////////AAAAAAAB/9//M/////////////wAAAAAAAAAAAAH//////+YAAAAAAAB/8/+Af////////////hgAAAAAAAAAAAP//////4AAAAAAAB/wOf8AP///////////7DwAAAAAAAAAAAH//////8AAAAAAAB/4Tn8MH///////////wCAAAAAAAAAAAAH//////gAAAAAAAB/gR3l////////////vgCAAAAAAAAAAAAH//////AAAAAAAAB/IQTn///////////+DADAAAAAAAAAAAAD//////AAAAAAAAB+ACDX///////////+DgCAAAAAAAAAAAAB/////+AAAAAAAAAcF4BD////////////hweAAAAAAAAAAAAB/////+AAAAAAAAAR/4AAB///////////BwcAAAAAAAAAAAAA/////8AAAAAAAAAf/wAAB///////////BWwAAAAAAAAAAAAAP////4AAAAAAAAB//4AAD///////////gKAAAAAAAAAAAAAAH////gAAAAAAAAD///DwD///////////gIAAAAAAAAAAAAAAE////gAAAAAAAAD///7/////////////gAAAAAAAAAAAAAAAC//xBgAAAAAAAAD///////x/////////wAAAAAAAAAAAAAAABf/gAwAAAAAAABP///////5/////////gAAAAAAAAAAAAAAABP/AAwAAAAAAAAf/////5/8T////////AAAAAAAAAAAAAAAAAn/AAQAAAAAAAA//////8/8D////////AAAAAAAAAAAAAAAAAD/AAEAAAAAAAA//////8/+IA//////8gAAAAAAAAAAAAAAAAB/AAgAAAAAAAB//////+f/+Af/////4gAAAAAAAAAAAAAAAAA/ACMIAAAAAAD///////f//Af//f//AAAAAAAAAAAAAAAAAAA/AwDAAAAAAAB///////P/+AD/8P/gAAAAAAAAAAAAQAAAAAA/hwAMAAAAAAB///////H/8AD/wH/mAAAAAAAAAAAAAAAAAAAP/wCAgAAAAAB///////n/4AD/gD/gAwAAAAAAAAAAAAAAAAAD/wAAAAAAAAB///////n/gAB/AG/wAwAAAAAAAAAAAAAAAAAAH+AAAAAAAAB///////z/AAB8AA/4AgAAAAAAAAAAAAAAAAAAD+AAAAAAAAD///////74AAA8AA/4AAAAAAAAAAAAAAAAAAAAAOAAAAAAAAB///////9AAAA8AAX4AAAAAAAAAAAAAAAAAAAAAGAIAAAAAAB///////8CAAA8AAT4AQAAAAAAAAAAAAAAAAAAAGA+EAAAAAA///////++AAAcAABwBMAAAAAAAAAAAAAAAAAAABJ/+AAAAAAf///////+AAAaAAAgCKAAAAAAAAAAAAAAAAAAAAX//gAAAAAP///////8AAACAAQAAOAAAAAAAAAAAAAAAAAAAAD//gAAAAAH///////4AAACAAIAAEAAAAAAAAAAAAAAAAAAAAD//+AAAAAD/D/////4AAAAAAMAGAAAAAAAAAAAAAAAAAAAAAD///gAAAAAAAf////wAAAAABuAeAAAAAAAAAAAAAAAAAAAAAD///gAAAAAAAP////gAAAAAA2A8AAAAAAAAAAAAAAAAAAAAAH///wAAAAAAAP////AAAAAAAaF8AAAAAAAAAAAAAAAAAAAAAP///wAAAAAAAP///+AAAAAAAcH88gAAAAAAAAAAAAAAAAAAAP///4AAAAAAAf///8AAAAAAAPH8IiAAAAAAAAAAAAAAAAAAAf////AAAAAAAf///4AAAAAAAHj5mCIAAAAAAAAAAAAAAAAAAP////8AAAAAAP///wAAAAAAAHpZRTfAAAAAAAAAAAAAAAAAAf/////AAAAAAH///wAAAAAAADgAQA/wQAAAAAAAAAAAAAAAAf/////wAAAAAD///gAAAAAAABgAAAP5gAAAAAAAAAAAAAAAAP/////wAAAAAD///wAAAAAAAAfAAAH8BAAAAAAAAAAAAAAAAH/////wAAAAAB///wAAAAAAAADwAAPmBQAAAAAAAAAAAAAAAH/////wAAAAAB///wAAAAAAAAAAEAACAAAAAAAAAAAAAAAAAD/////gAAAAAB///wAAAAAAAAAAAAAAgEAAAAAAAAAAAAAAAD/////AAAAAAB///wAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAB////+AAAAAAD///wEAAAAAAAAAAPhgAAAAAAAAAAAAAAAAAB////+AAAAAAD///4MAAAAAAAAADfhwAAAAEAAAAAAAAAAAAA////+AAAAAAD///wcAAAAAAAAAD/hwAAYAAAAAAAAAAAAAAAP///+AAAAAAH///h8AAAAAAAAAP/54AAAAAAAAAAAAAAAAAAH///8AAAAAAH///B8AAAAAAAAAP//4AAACAAAAAAAAAAAAAAD///8AAAAAAD//8A4AAAAAAAAAf//8AAAAAAAAAAAAAAAAAAD///8AAAAAAB//8B4AAAAAAAAD///+ABAAAAAAAAAAAAAAAAD///4AAAAAAB//8B4AAAAAAAAP////AAAAAAAAAAAAAAAAAAD///AAAAAAAA//8BwAAAAAAAAf////gAAAAAAAAAAAAAAAAAD//8AAAAAAAA//8BwAAAAAAAAf////wAAAAAAAAAAAAAAAAAH//4AAAAAAAA//wAAAAAAAAAAf////wAAAAAAAAAAAAAAAAAH//4AAAAAAAA//wAAAAAAAAAAf////4AAAAAAAAAAAAAAAAAH//4AAAAAAAAf/wAAAAAAAAAAf////4AAAAAAAAAAAAAAAAAH//wAAAAAAAAP/gAAAAAAAAAAP////4AAAAAAAAAAAAAAAAAH//wAAAAAAAAP/AAAAAAAAAAAP////wAAAAAAAAAAAAAAAAAH//gAAAAAAAAH+AAAAAAAAAAAH/j//wAAAAAAAAAAAAAAAAAH//AAAAAAAAAP8AAAAAAAAAAAH4B//gAAAAAAAAAAAAAAAAAP/uAAAAAAAAAGAAAAAAAAAAAAPAAn/gAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAQAAAAAAAAAAAAAAf/4AAAAAAAAAAAAAAAAAAAAAAAAAD/AAAIAAAAAAAAAAAAAAf/wAAAAAAAAAAAAAAAAAAAAAAAAABsAAAOAAAAAAAAAAAAAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAOAABgAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAEAADAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAuAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFgAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAD4AAAL///wPP/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAD///wH////////4AAAAAAAAAAAAAAAAAAF+AAAAAAAAAAAAMP///gf//////////gAAAAAAAAAAAAAAAAG/AAAAAAAABz5R/////j///////////7AAAAAAAAAAAABgAA2+AAAAAAH//////////v////////////+AAAAAAAAAAAfIgJh/AAAAABf///////////////////////oAAAAAAAJCSQH////+AAAAAC////////////////////////AAAAAAB//////////4AAAAAf///////////////////////8AAAAAAP////////8AAAAAB/////////////////////////8AAAAA//////////wgAAHgf/////////////////////////+gAAAeB/////////uEAAPwD/////////////////////////4AAAAAA/////////+AAB8AH/////////////////////////4AAAAAD///////////gAAP//////////////////////////8AAAAB////////////8f/////////////////////////////4A4AD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////",MW=288,MH=144;
+var PHRASES=["I love you","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo","Ik hou van je","Jag älskar dig","Kocham cię","Я тебя люблю","Σε αγαπώ","Seni seviyorum","मुझे तुमसे प्यार है","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","நான் உன்னை காதலிக்கிறேன்","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","నేను నిన్ను ప్రేమిస్తున్నాను","আমি তোমাকে ভালোবাসি","मी तुझ्यावर प्रेम करतो","愛してる","사랑해","我爱你","أحبك","אני אוהב אותך","ฉันรักเธอ","Anh yêu em","Aku cinta kamu","Nakupenda","Ngiyakuthanda","Tá grá agam duit","Dwi'n dy garu di","Ég elska þig","Szeretlek","Miluji tě","Te iubesc","Я тебе кохаю","Aloha au iā ʻoe","Mahal kita","دوستت دارم"];
+var COLORS=["#ff6fb8","#ff8cc6","#ffb3dc","#ff4fa3","#ffc9e6","#c9a6ff","#7fe3e0","#ff7aa8"];
+
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function ease(x){x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function lerp(a,b,t){return a+(b-a)*t}
+function $(id){return document.getElementById(id)}
+
+/* land mask */
+var bin=atob(MASK_B64),mask=new Uint8Array(MW*MH);
+for(var i=0;i<mask.length;i++){mask[i]=(bin.charCodeAt(i>>3)>>(7-(i&7)))&1}
+
+/* three */
+var canvas=$("gl");
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+var DPR=Math.min(window.devicePixelRatio||1,2);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x07040b,1);
+var ANISO=renderer.capabilities.getMaxAnisotropy();
+var V3=THREE.Vector3;
+
+/* ---------- Earth dotted globe (the reel portion) ---------- */
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(35,1,.05,50);
+var tilt=new THREE.Group();tilt.rotation.x=.32;scene.add(tilt);
+var globe=new THREE.Group();tilt.add(globe);
+var pos=[],rnd=[],land=[];
+function addPt(lat,lon,isLand){
+  var la=lat*Math.PI/180,lo=lon*Math.PI/180,c=Math.cos(la);
+  pos.push(c*Math.sin(lo),Math.sin(la),c*Math.cos(lo));
+  rnd.push(Math.random());land.push(isLand)
+}
+for(var r=0;r<MH;r++){for(var c=0;c<MW;c++){
+  var isL=mask[r*MW+c]===1,lat=90-(r+.5)*180/MH,lon=-180+(c+.5)*360/MW;
+  if(isL){for(var k=0;k<2;k++)addPt(lat+(Math.random()-.5)*1.25,lon+(Math.random()-.5)*1.25,1)}
+  else if(Math.random()<.1){addPt(lat+(Math.random()-.5)*1.25,lon+(Math.random()-.5)*1.25,0)}
+}}
+var geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+geo.setAttribute("aRand",new THREE.Float32BufferAttribute(rnd,1));
+geo.setAttribute("aLand",new THREE.Float32BufferAttribute(land,1));
+var pm=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uProg:{value:0},uSize:{value:10},uPR:{value:DPR}},
+  vertexShader:"attribute float aRand;attribute float aLand;uniform float uProg,uSize,uPR;varying float vA;varying float vL;"+
+  "void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float f=dot(normalize(normalMatrix*position),normalize(-mv.xyz));"+
+  "float show=smoothstep(aRand,aRand+.04,uProg);vL=aLand;vA=show*mix(.12,1.,smoothstep(-.05,.35,f))*(aLand>.5?1.:.55);"+
+  "gl_PointSize=uSize*uPR*(aLand>.5?1.:.7)/-mv.z;gl_Position=projectionMatrix*mv;}",
+  fragmentShader:"varying float vA;varying float vL;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;"+
+  "float a=smoothstep(.5,.12,d)*vA;vec3 col=vL>.5?vec3(1.,.42,.74):vec3(.25,.7,.75);a=min(a*1.5,1.);gl_FragColor=vec4(col*a*1.25,a);}"
+});
+globe.add(new THREE.Points(geo,pm));
+globe.add(new THREE.Mesh(new THREE.SphereGeometry(.992,48,32),new THREE.MeshBasicMaterial({color:0x0a0510})));
+function makeRim(rad,col){
+  return new THREE.Mesh(new THREE.SphereGeometry(rad,64,48),new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uCol:{value:new THREE.Color(col)}},
+    vertexShader:"varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*position);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
+    fragmentShader:"uniform vec3 uCol;varying vec3 vN;varying vec3 vV;void main(){float f=1.-clamp(dot(vN,vV),0.,1.);float a=pow(f,2.6)*.9+pow(f,9.)*.8;gl_FragColor=vec4(uCol*a,a);}"
+  }));
+}
+tilt.add(makeRim(1.012,0xff479e));
+
+/* ---------- shared: stars + text-sprite points ---------- */
+function makeStars(n,rad){
+  var p=[];for(var i=0;i<n;i++){var u=Math.random()*2-1,a=Math.random()*6.2832,s=Math.sqrt(1-u*u);var rr=rad*(.8+Math.random()*.4);p.push(rr*s*Math.cos(a),rr*u,rr*s*Math.sin(a))}
+  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({color:0xffd6ee,size:1.4,sizeAttenuation:false,transparent:true,opacity:.65,depthWrite:false}));
+}
+var ATLAS=["I love you","Je t'aime","Te amo","Ich liebe dich","Ti amo","愛してる","我爱你","사랑해","Я тебя люблю","मुझे तुमसे प्यार है","أحبك","நான் உன்னை காதலிக்கிறேன்","Σε αγαπώ","Seni seviyorum","Eu te amo"];
+var atlasTex=(function(){
+  var c=document.createElement("canvas");c.width=c.height=512;var x=c.getContext("2d");
+  x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+  for(var i=0;i<16;i++){
+    var cx=(i%4)*128+64,cy=Math.floor(i/4)*128+64;
+    if(i===15){var g=x.createRadialGradient(cx,cy,0,cx,cy,22);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(cx,cy,22,0,6.2832);x.fill();x.fillStyle="#fff";continue}
+    var fs=26;x.font="italic "+fs+"px Georgia,'Times New Roman',serif";
+    var w=x.measureText(ATLAS[i]).width;if(w>118){fs=Math.floor(fs*118/w);x.font="italic "+fs+"px Georgia,serif"}
+    x.fillText(ATLAS[i],cx,cy);
+  }
+  var t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;return t;
+})();
+var spriteMats=[];
+function makeSpriteMat(){
+  var m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uK:{value:900},uTex:{value:atlasTex},uA:{value:1}},
+    vertexShader:"attribute float aCell;attribute vec3 aCol;attribute float aSize;uniform float uK;varying vec2 vCell;varying vec3 vCol;"+
+    "void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vCell=vec2(mod(aCell,4.),floor(aCell/4.));vCol=aCol;gl_PointSize=clamp(aSize*uK/-mv.z,1.,240.);gl_Position=projectionMatrix*mv;}",
+    fragmentShader:"uniform sampler2D uTex;uniform float uA;varying vec2 vCell;varying vec3 vCol;"+
+    "void main(){vec2 pc=gl_PointCoord;vec2 uv=vec2((vCell.x+pc.x)/4.,1.-(vCell.y+pc.y)/4.);float a=texture2D(uTex,uv).a*uA;gl_FragColor=vec4(vCol*a,a);}"});
+  spriteMats.push(m);return m;
+}
+function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/.75}
+function makeSprites(items,mat){
+  var P=[],C=[],S=[],K=[];
+  items.forEach(function(it){P.push(it.x,it.y,it.z);C.push(it.c.r,it.c.g,it.c.b);S.push(it.s);K.push(it.k)});
+  var g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
+  g.setAttribute("aCol",new THREE.Float32BufferAttribute(C,3));
+  g.setAttribute("aSize",new THREE.Float32BufferAttribute(S,1));
+  g.setAttribute("aCell",new THREE.Float32BufferAttribute(K,1));
+  return new THREE.Points(g,mat);
+}
+
+/* ---------- Milky Way written in I love yous ---------- */
+var camG=new THREE.PerspectiveCamera(50,1,.05,400);
+var gscene=new THREE.Scene();
+gscene.add(makeStars(1400,150));
+var galaxy=new THREE.Group();gscene.add(galaxy);
+(function(){
+  var items=[],R=10,core=new THREE.Color("#ffdcae"),pink=new THREE.Color("#ff6fb8"),lav=new THREE.Color("#c9a6ff"),teal=new THREE.Color("#8fe8ee");
+  function pushPt(x,y,z,col,s){items.push({x:x,y:y,z:z,c:col,s:s,k:Math.random()<.42?15:Math.floor(Math.random()*15)})}
+  for(var i=0;i<11000;i++){
+    var r=R*Math.pow(Math.random(),.62),arm=Math.floor(Math.random()*4);
+    var a=arm*Math.PI/2+r*.62+randn()*.2*(1+r/R*1.3);
+    var y=randn()*.32*Math.exp(-r/5.5);
+    var col=core.clone().lerp(pink,Math.min(1,r/4.5));
+    var rr=Math.random();if(rr<.18)col.lerp(lav,.7);else if(rr<.26)col.lerp(teal,.55);
+    col.multiplyScalar(.55+Math.random()*.55);
+    pushPt(r*Math.cos(a),y,r*Math.sin(a),col,.28+Math.random()*.4);
+  }
+  for(var j=0;j<3200;j++){
+    var q=Math.pow(Math.random(),1.6)*2.6,th=Math.random()*6.2832,ph=Math.acos(2*Math.random()-1);
+    var c2=core.clone().multiplyScalar(.5+Math.random()*.6);
+    pushPt(q*Math.sin(ph)*Math.cos(th),q*Math.cos(ph)*.55,q*Math.sin(ph)*Math.sin(th),c2,.22+Math.random()*.3);
+  }
+  galaxy.add(makeSprites(items,makeSpriteMat()));
+  var cvs=document.createElement("canvas");cvs.width=cvs.height=256;var cx=cvs.getContext("2d");
+  var g=cx.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,"rgba(255,220,170,.9)");g.addColorStop(.3,"rgba(255,111,184,.35)");g.addColorStop(1,"rgba(255,111,184,0)");
+  cx.fillStyle=g;cx.fillRect(0,0,256,256);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvs),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55}));
+  sp.scale.set(9,9,1);galaxy.add(sp);
+})();
+
+/* ---------- Solar system, every planet written in tiny I love yous ---------- */
+var sscene=new THREE.Scene();
+sscene.add(makeStars(1800,200));
+var WORDS=["I love you","Te amo","Je t'aime","Ich liebe dich","Ti amo","Eu te amo","Ik hou van je","Jag älskar dig","Kocham cię","Seni seviyorum","Szeretlek","Te iubesc","Aku cinta kamu","Mahal kita","Nakupenda","Ég elska þig"];
+function textTex(o){
+  var c=document.createElement("canvas");c.width=1024;c.height=512;var x=c.getContext("2d");
+  x.fillStyle=o.bg;x.fillRect(0,0,1024,512);
+  var fs=o.fs,lh=fs*1.18,wi=Math.floor(Math.random()*WORDS.length);
+  x.textBaseline="alphabetic";
+  var row=0;
+  for(var y=lh;y<512+lh;y+=lh,row++){
+    var xx=-Math.random()*120;
+    while(xx<1024){
+      var w=WORDS[wi++%WORDS.length];
+      x.font="italic "+fs+"px Georgia,'Times New Roman',serif";
+      x.fillStyle=o.color(xx/1024,y/512,row);
+      x.fillText(w,xx,y);xx+=x.measureText(w).width+fs*.9;
+    }
+  }
+  var t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;t.wrapS=THREE.RepeatWrapping;return t;
+}
+function bands(cols,n){return function(u,v,row){return cols[Math.floor(row/n)%cols.length]}}
+function flat(c){return function(){return c}}
+var PL=[
+ {n:"mercury",r:.2,d:2.6,ph:.5,rim:0xd9b4d6,bg:"#150d14",fs:8,color:flat("#d9c3d6")},
+ {n:"venus",r:.34,d:3.6,ph:2.1,rim:0xffb070,bg:"#1b0f0a",fs:8,color:flat("#ffd2a0")},
+ {n:"earth",r:.38,d:4.9,ph:4.0,rim:0x58d4e0,bg:"#07101a",fs:9,color:function(u,v){var m=mask[Math.min(MH-1,Math.floor(v*MH))*MW+Math.min(MW-1,Math.floor(u*MW))];return m?"#ff8cc6":"#4bc6d4"}},
+ {n:"mars",r:.28,d:6.1,ph:5.3,rim:0xff6a55,bg:"#1b0c0a",fs:8,color:flat("#ff7a66")},
+ {n:"jupiter",r:.95,d:8.6,ph:.9,rim:0xffc9a0,bg:"#160d0a",fs:9,color:bands(["#ffd9b0","#e8a283","#fff0d6","#c97c63"],4)},
+ {n:"saturn",r:.8,d:11.6,ph:2.6,rim:0xffe2a0,bg:"#171109",fs:9,color:bands(["#ffe6b0","#f0c987","#ffeecb"],3),ring:true},
+ {n:"uranus",r:.5,d:14,ph:3.6,rim:0x8ff2f0,bg:"#07151a",fs:8,color:flat("#9ff5f2")},
+ {n:"neptune",r:.48,d:16,ph:5.9,rim:0x8196ff,bg:"#090b1d",fs:8,color:flat("#8fa0ff")}
+];
+var sun=new THREE.Mesh(new THREE.SphereGeometry(1.3,48,32),new THREE.MeshBasicMaterial({map:textTex({bg:"#40161f",fs:10,color:bands(["#ffe8a8","#ffb4d6"],1)})}));
+sscene.add(sun);sscene.add(makeRim(1.36,0xff9a6a));
+(function(){
+  var cvs=document.createElement("canvas");cvs.width=cvs.height=256;var cx=cvs.getContext("2d");
+  var g=cx.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,"rgba(255,200,150,.8)");g.addColorStop(.25,"rgba(255,111,160,.3)");g.addColorStop(1,"rgba(255,111,160,0)");
+  cx.fillStyle=g;cx.fillRect(0,0,256,256);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvs),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));
+  sp.scale.set(9,9,1);sscene.add(sp);
+})();
+var ringMat=makeSpriteMat();
+PL.forEach(function(p){
+  p.mesh=new THREE.Mesh(new THREE.SphereGeometry(p.r,48,32),new THREE.MeshBasicMaterial({map:textTex(p)}));
+  p.mesh.add(makeRim(p.r*1.06,p.rim));
+  sscene.add(p.mesh);
+  p.w=1.15/Math.pow(p.d,1.3);
+  var pts=[];for(var i=0;i<=160;i++){var a=i/160*6.2832;pts.push(new V3(p.d*Math.cos(a),0,p.d*Math.sin(a)))}
+  sscene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff5fb0,transparent:true,opacity:.22})));
+  if(p.ring){
+    var items=[],col=new THREE.Color("#ffe0a8");
+    for(var i=0;i<2400;i++){var a=Math.random()*6.2832,rr=p.r*(1.35+Math.random()*.95);
+      items.push({x:rr*Math.cos(a),y:randn()*.01,z:rr*Math.sin(a),c:col.clone().multiplyScalar(.8+Math.random()*.5),s:.13+Math.random()*.1,k:Math.random()<.3?15:Math.floor(Math.random()*15)})}
+    p.ringPts=makeSprites(items,ringMat);p.ringPts.rotation.z=.42;p.mesh.add(p.ringPts);
+  }
+});
+var EARTH=PL[2];
+function planetPos(p,ts){var a=p.ph+ts*p.w;p.mesh.position.set(p.d*Math.cos(a),0,p.d*Math.sin(a));p.mesh.rotation.y=ts*.25}
+
+/* ---------- sizing ---------- */
+var baseZ=3.6,W=1,H=1;
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;
+  renderer.setSize(W,H,false);
+  camera.aspect=W/H;camera.updateProjectionMatrix();
+  camG.aspect=W/H;camG.updateProjectionMatrix();
+  baseZ=1.12/(Math.tan(camera.fov*Math.PI/360)*Math.min(1,W/H));
+  var K=H*DPR/(2*Math.tan(camG.fov*Math.PI/360));
+  spriteMats.forEach(function(m){m.uniforms.uK.value=K});
+}
+window.addEventListener("resize",resize);resize();
+
+/* ---------- text wall (dive) ---------- */
+var plane=$("plane"),wall=$("wall");
+var ROWH=62,NROWS=24,PERIOD=NROWS*ROWH;
+(function build(){
+  var html="";
+  for(var pass=0;pass<2;pass++){
+    for(var r=0;r<NROWS;r++){
+      var ph=PHRASES[(r*7)%PHRASES.length],col=COLORS[(r*5)%COLORS.length];
+      var size=24+((r*13)%5)*5,op=.55+((r*11)%5)*.11;
+      var unit="";for(var k=0;k<10;k++)unit+="<span>"+ph.replace(/&/g,"&amp;")+"</span>";
+      html+='<div class="line'+(r%2?" rev":"")+'" style="font-size:'+size+'px;color:'+col+';opacity:'+Math.min(1,op)+';animation-duration:'+(20+(r%7)*4)+'s;margin-left:-'+((r*97)%300)+'px">'+unit+unit+"</div>";
+    }
+  }
+  plane.innerHTML=html;
+})();
+
+/* ---------- timeline (seconds) ---------- */
+var G_END=7.8,E0=18;                       /* galaxy 0-7.8, solar system 7.8-18, Earth reel from 18 */
+var T_FILL=9,T_DIVE=11,T_WALL_END=19.5,T_BACK=22.5,T_FIN=25;   /* local to the Earth reel */
+var TIME_SCALE=(E0+T_FIN+1.8)/36;
+var LON_ASIA=100*Math.PI/180;
+var hud=$("hud"),fin=$("fin"),rep=$("rep"),cs=$("cs"),cl=$("cl"),scan=$("scan"),veil=$("veil"),tag=$("tag");
+var t0=performance.now(),glitchUntil=0,nextGlitch=0,tagText="",started=false;
+window.startAnimation=function(){
+    started=true;
+    t0=performance.now();
+};
+
+window.seek=function(s){
+    started=true;
+    t0=performance.now()-(s*1000/TIME_SCALE);
+};
+
+rep.addEventListener("click",function(){
+    started=true;
+    t0=performance.now();
+    fin.classList.remove("on");
+    rep.classList.remove("on");
+});
+
+var KT=[0,2.6,4.2,5.6,7.6],NAMES=["our solar system","saturn","jupiter","mars","earth"],KP=[null,PL[5],PL[4],PL[3],PL[2]];
+var tmpA=new V3(),tmpB=new V3(),up=new V3(0,1,0);
+function camFor(i,ts,outP,outL){
+  if(i===0){outP.set(8,14,32);outL.set(0,0,0);return}
+  var p=KP[i],pp=p.mesh.position;
+  var ox=pp.x,oz=pp.z,len=Math.sqrt(ox*ox+oz*oz)||1;ox/=len;oz/=len;
+  var fill=p.ring?2.7:(i===4?lerp(1.3,.5,ease((ts-6.8)/3.2)):1.25);
+  var dist=p.r*fill/(Math.tan(camG.fov*Math.PI/360)*Math.min(1,W/H));
+  tmpA.set(ox*.75-oz*.45,.35,oz*.75+ox*.45).normalize().multiplyScalar(dist);
+  outP.copy(pp).add(tmpA);outL.copy(pp);
+}
+var cp0=new V3(),cl0=new V3(),cp1=new V3(),cl1=new V3(),look=new V3();
+
+function setTag(s,op){if(s!==tagText){tag.textContent=s;tagText=s}tag.style.opacity=op}
+
+function frame(now){
+  var t=started?((now-t0)/1000)*TIME_SCALE:0,v=0;
+  if(t<G_END){
+    v=Math.max(1-ease(t/1.2),ease((t-6.8)/1.0));
+    var k=ease(t/G_END),psi=.4+t*.22,d=lerp(32,15,k),el=lerp(1.05,.62,k);
+    camG.position.set(d*Math.cos(el)*Math.sin(psi),d*Math.sin(el),d*Math.cos(el)*Math.cos(psi));
+    camG.lookAt(0,0,0);galaxy.rotation.y=t*.06;
+    canvas.style.opacity=1;renderer.render(gscene,camG);
+    setTag("the milky way",t>.8&&t<6.6?1:0);
+    hud.style.opacity=0;wall.style.opacity=0;scan.style.opacity=0;
+  }else if(t<E0){
+    var ts=t-G_END;
+    v=Math.max(1-ease(ts/1.0),ease((t-(E0-1.3))/1.3));
+    PL.forEach(function(p){planetPos(p,ts)});
+    sun.rotation.y=ts*.08;
+    var s=0;while(s<KT.length-1&&ts>KT[s+1])s++;
+    if(s>=KT.length-1){camFor(KT.length-1,ts,cp0,cl0);camera.position.copy(cp0);look.copy(cl0)}
+    else{camFor(s,ts,cp0,cl0);camFor(s+1,ts,cp1,cl1);var w=ease((ts-KT[s])/(KT[s+1]-KT[s]));cp0.lerp(cp1,w);cl0.lerp(cl1,w);}
+    camG.position.copy(cp0);camG.lookAt(cl0);
+    canvas.style.opacity=1;renderer.render(sscene,camG);
+    var ni=ts<1.3?0:ts<3.4?1:ts<4.9?2:ts<6.6?3:4;
+    setTag(NAMES[ni],ts>.6&&t<E0-1.4?1:0);
+    hud.style.opacity=0;wall.style.opacity=0;scan.style.opacity=0;
+  }else{
+    var tl=t-E0;
+    v=1-ease(tl/1.2);
+    setTag("",0);
+    var p=clamp(tl/T_FILL,0,1),pe=1-Math.pow(1-p,2);
+    pm.uniforms.uProg.value=pe*1.04;
+    cs.textContent=Math.round(23733*pe).toLocaleString("en-US");
+    cl.textContent=Math.round(189*Math.pow(p,1.6));
+    var dive=ease((tl-T_FILL)/(T_DIVE-T_FILL));
+    var back=ease((tl-T_WALL_END)/(T_BACK-T_WALL_END));
+    var z=baseZ,canvasOp=1;
+    if(tl<T_WALL_END){z=lerp(baseZ,1.14,dive);canvasOp=1-ease((tl-T_FILL-.6)/1.6)}
+    else{z=lerp(1.14,baseZ,back);canvasOp=ease((tl-T_WALL_END)/1.6)}
+    var finOn=tl>T_FIN;
+    canvas.style.transition=finOn?"opacity 1.8s":"none";
+    canvas.style.opacity=clamp(canvasOp,0,1)*(finOn?0:1);
+    camera.position.set(0,0,z);
+    var spin=-(tl*.38);
+    if(tl>=T_DIVE){var kk=ease((tl-T_DIVE)/(T_BACK-T_DIVE));spin=lerp(-(T_DIVE*.38),-LON_ASIA-6.2832*2,kk)}
+    globe.rotation.y=spin;
+    renderer.render(scene,camera);
+
+    var wallOp=0;
+    if(tl>T_FILL+.8&&tl<T_BACK)wallOp=Math.min(ease((tl-T_FILL-.8)/1.6),1-ease((tl-T_WALL_END)/(T_BACK-T_WALL_END)));
+    wall.style.opacity=wallOp;scan.style.opacity=wallOp*.5;
+    plane.style.transform="rotateX(50deg) translateY("+(((tl*95)%PERIOD)-PERIOD)+"px)";
+    if(tl>T_DIVE&&tl<T_WALL_END&&now>nextGlitch){glitchUntil=now+170;nextGlitch=now+1800+Math.random()*1400;wall.classList.add("glitch")}
+    if(now>glitchUntil)wall.classList.remove("glitch");
+
+    hud.style.opacity=Math.min(1,tl/.8)*(finOn?.18:1);
+    fin.classList.toggle("on",finOn);
+    rep.classList.toggle("on",tl>T_FIN+1.8);
+  }
+  veil.style.opacity=v;
+  if(t<E0){fin.classList.remove("on");rep.classList.remove("on")}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+<audio id="bgMusic" src="music.mp3" preload="auto"></audio>
+
+<button id="musicStart">Tap to begin</button>
+<script>
+(function(){
+
+    const music = document.getElementById("bgMusic");
+    const startButton = document.getElementById("musicStart");
+    const replayButton = document.getElementById("rep");
+
+    const MUSIC_START = 83;
+    const MUSIC_END = 119;
+
+    function playMusic() {
+        music.pause();
+        music.currentTime = MUSIC_START;
+
+        const playback = music.play();
+
+        if (playback) {
+            playback.catch(function(error) {
+                console.error("Music playback failed:", error);
+            });
+        }
+    }
+
+    music.addEventListener("timeupdate", function() {
+        if (music.currentTime >= MUSIC_END) {
+            music.pause();
+            music.currentTime = MUSIC_END;
+        }
+    });
+
+    startButton.addEventListener("click", function() {
+        window.startAnimation();
+        startButton.style.display = "none";
+        playMusic();
+    });
+
+    replayButton.addEventListener("click", function() {
+        playMusic();
+    });
+
+})();
+</script>
+
+</body></html>
